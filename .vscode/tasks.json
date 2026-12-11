@@ -13,6 +13,19 @@
 				"kind": "build",
 				"isDefault": true
 			}
+		},
+		{
+			"type": "npm",
+			"script": "check-dts",
+			"label": "check-dts",
+			"problemMatcher": "$tsc"
+		},
+		{
+			"type": "npm",
+			"script": "verify",
+			"label": "verify",
+			"group": "test",
+			"problemMatcher": []
 		}
 	]
 }
