@@ -1,5 +1,7 @@
 import * as vscode from 'vscode';
 import { getRemoteAuthority } from './authResolver';
+import Log from './common/logger';
+import { stopCodeServer } from './serverSetup';
 import { WSLDistro, WSLManager, WSLOnlineDistro } from './wsl/wslManager';
 import wslTerminal from './wsl/wslTerminal';
 
@@ -81,4 +83,34 @@ export async function deleteWSLDistro(wslManager: WSLManager, distroName: string
         return true;
     }
     return false;
+}
+
+export async function restartWSLServer(
+    wslManager: WSLManager,
+    logger: Log,
+    distroName?: string,
+    currentRemoteDistro?: string
+) {
+    let targetDistro = distroName || currentRemoteDistro;
+    if (!targetDistro) {
+        targetDistro = (await showDistrosPicker(wslManager, 'Select WSL distro to restart server'))?.name;
+    }
+
+    if (!targetDistro) {
+        return;
+    }
+
+    await vscode.window.withProgress({
+        title: `Restarting WSL server in ${targetDistro}...`,
+        location: vscode.ProgressLocation.Notification,
+        cancellable: false
+    }, async () => {
+        await stopCodeServer(wslManager, targetDistro!, logger);
+    });
+
+    if (currentRemoteDistro && targetDistro === currentRemoteDistro) {
+        await vscode.commands.executeCommand('workbench.action.reloadWindow');
+    } else {
+        void vscode.window.showInformationMessage(`WSL server stopped for "${targetDistro}". It will start automatically on next connection.`);
+    }
 }

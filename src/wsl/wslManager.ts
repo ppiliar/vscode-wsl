@@ -98,6 +98,15 @@ export class WSLManager {
         return this._runWSLCommand(['--distribution', distro, '--', cmd, ...args], 'utf8');
     }
 
+    spawnRaw(args: string[]): cp.ChildProcess {
+        this.logger.trace(`Spawning raw WSL command: ${wslBinary} ${args.join(' ')}`);
+        return cp.spawn(wslBinary, args, {
+            windowsHide: true,
+            windowsVerbatimArguments: false,
+            stdio: ['pipe', 'pipe', 'pipe'],
+        });
+    }
+
     private _runWSLCommand(args: string[], encoding: 'utf8' | 'utf16le') {
         this.logger.trace(`Running WSL command: ${wslBinary} ${args.join(' ')}`);
 
@@ -138,6 +147,11 @@ export class WSLManager {
             },
             get onStderrData() {
                 return stderrDataEmitter.event;
+            },
+            kill() {
+                if (!cmd.killed) {
+                    cmd.kill();
+                }
             },
             exitPromise
         };

@@ -13,7 +13,7 @@
 	},
 	"icon": "resources/icon.png",
 	"engines": {
-		"vscode": "^1.70.2"
+		"vscode": "^1.82.0"
 	},
 	"extensionKind": [
 		"ui"
@@ -34,6 +34,7 @@
 		"onCommand:openremotewsl.connectUsingDistro",
 		"onCommand:openremotewsl.connectUsingDistroInNewWindow",
 		"onCommand:openremotewsl.showLog",
+		"onCommand:openremotewsl.restartServer",
 		"onResolveRemoteAuthority:wsl",
 		"onView:wslTargets"
 	],
@@ -45,6 +46,18 @@
 				"remote.WSL.serverDownloadUrlTemplate": {
 					"type": "string",
 					"description": "The URL from where the vscode server will be downloaded. You can use the following variables and they will be replaced dynamically:\n- ${quality}: vscode server quality, e.g. stable or insiders\n- ${version}: vscode server version, e.g. 1.69.0\n- ${commit}: vscode server release commit\n- ${arch}: vscode server arch, e.g. x64, armhf, arm64\n- ${release}: release number, vscodium only https://github.com/VSCodium/vscodium/pull/1192",
+					"scope": "application"
+				},
+				"remote.WSL.logLevel": {
+					"type": "string",
+					"enum": [
+						"trace",
+						"info",
+						"warn",
+						"error"
+					],
+					"default": "info",
+					"description": "Minimum log level for the Remote - WSL output channel.",
 					"scope": "application"
 				}
 			}
@@ -84,6 +97,11 @@
 			{
 				"command": "openremotewsl.showLog",
 				"title": "Show Log",
+				"category": "Remote-WSL"
+			},
+			{
+				"command": "openremotewsl.restartServer",
+				"title": "Restart WSL Server",
 				"category": "Remote-WSL"
 			},
 			{
@@ -153,6 +171,11 @@
 					"group": "remote_20_wsl_1general@2"
 				},
 				{
+					"command": "openremotewsl.restartServer",
+					"when": "remoteName =~ /^wsl$/",
+					"group": "remote_20_wsl_1general@3"
+				},
+				{
 					"command": "openremotewsl.showLog",
 					"when": "remoteName =~ /^wsl$/",
 					"group": "remote_20_wsl_1general@4"
@@ -173,6 +196,10 @@
 				},
 				{
 					"command": "openremotewsl.connectUsingDistroInNewWindow",
+					"when": "(isWindows && !isWeb)"
+				},
+				{
+					"command": "openremotewsl.restartServer",
 					"when": "(isWindows && !isWeb)"
 				},
 				{
@@ -246,6 +273,11 @@
 					"group": "management@1"
 				},
 				{
+					"command": "openremotewsl.restartServer",
+					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
+					"group": "management@0"
+				},
+				{
 					"command": "openremotewsl.explorer.deleteDistro",
 					"when": "viewItem =~ /^openremotewsl.explorer.distro$/",
 					"group": "management@2"
@@ -279,12 +311,14 @@
 		}
 	},
 	"scripts": {
-		"postinstall": "yarn update-dts",
+		"postinstall": "npm run update-dts",
 		"vscode:prepublish": "webpack --mode production",
 		"webpack": "webpack --mode development",
 		"compile": "tsc -b",
 		"watch": "tsc -b -w",
-		"package": "npx vsce package --yarn",
+		"lint": "eslint src --ext ts",
+		"test": "npm run compile && node --test out/test/**/*.test.js",
+		"package": "npx @vscode/vsce package",
 		"update-dts": "npx vscode-dts dev && npx vscode-dts main"
 	},
 	"devDependencies": {
