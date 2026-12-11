@@ -8,9 +8,8 @@ docs/**
 .gitignore
 tsconfig.json
 yarn.lock
-.eslintignore
-.eslintrc.json
 .gitpod.yml
+eslint.config.js
 webpack.config.js
 package.insiders.json
 vscode.d.ts
