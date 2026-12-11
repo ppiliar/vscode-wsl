@@ -312,8 +312,8 @@
 	},
 	"scripts": {
 		"postinstall": "npm run update-dts",
-		"vscode:prepublish": "webpack --mode production",
-		"webpack": "webpack --mode development",
+		"vscode:prepublish": "tsc --noEmit && node -e \"require('fs').rmSync('out',{recursive:true,force:true})\" && esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --target=node18 --minify",
+		"bundle": "esbuild src/extension.ts --bundle --outfile=out/extension.js --external:vscode --format=cjs --platform=node --target=node18 --sourcemap",
 		"compile": "tsc -b",
 		"watch": "tsc -b -w",
 		"lint": "eslint src",
@@ -325,14 +325,11 @@
 	},
 	"devDependencies": {
 		"@types/node": "^22.0.0",
-		"@types/webpack": "^5.28.2",
 		"@typescript-eslint/eslint-plugin": "^8.75.0",
 		"@typescript-eslint/parser": "^8.75.0",
+		"esbuild": "^0.28.2",
 		"eslint": "^10.16.0",
 		"eslint-plugin-jsdoc": "^65.8.0",
-		"ts-loader": "^9.5.4",
-		"typescript": "^5.9.3",
-		"webpack": "^5.113.0",
-		"webpack-cli": "^7.3.3"
+		"typescript": "^5.9.3"
 	}
 }

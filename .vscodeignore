@@ -10,7 +10,6 @@ tsconfig.json
 yarn.lock
 .gitpod.yml
 eslint.config.js
-webpack.config.js
 package.insiders.json
 vscode.d.ts
 vscode.proposed.*.d.ts
