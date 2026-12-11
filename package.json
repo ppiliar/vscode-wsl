@@ -319,7 +319,7 @@
 		"lint": "eslint src --ext ts",
 		"test": "npm run compile && node --test out/test/**/*.test.js",
 		"package": "npx @vscode/vsce package",
-		"update-dts": "npx vscode-dts dev && npx vscode-dts main"
+		"update-dts": "npx @vscode/dts dev 1.82.0 && npx @vscode/dts 1.82.0"
 	},
 	"devDependencies": {
 		"@types/node": "^16.17.1",
